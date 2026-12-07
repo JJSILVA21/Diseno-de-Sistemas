@@ -41,18 +41,18 @@ En producción, cada partición tendría una réplica sincronizada para asumir l
 
 | Método | Ruta | Cuerpo o parámetros | Respuestas | ¿Idempotente? |
 |---|---|---|---|---|
-| GET | `/{v}/disponibilidad` | Consulta con nodo, fecha y franja | 200 disponibles, 404 nodo desconocido o campo faltante, 422 franja inválida | Sí |
-| GET | `/{v}/reservas` | Consulta con estudiante | 200 lista de reservas, 404 falta estudiante | Sí |
-| GET | `/{v}/reservas/{id}` | Sin cuerpo | 200 reserva, 404 inexistente | Sí |
-| POST | `/v1/reservas` | Estudiante, recurso, fecha, hora y rol opcional | 201 confirmada, 404 recurso desconocido o campo faltante, 409 conflicto, 422 datos inválidos | No |
-| POST | `/v2/reservas` | Estudiante, recurso, fecha, inicio, duración y rol opcional | 201 confirmada, 404 recurso desconocido o campo faltante, 409 conflicto, 422 datos o clave inválidos | Sí, con clave |
-| POST | `/{v}/reservas/{id}/cancelacion` | Estudiante y rol opcional | 200 cancelada, 403 sin permiso, 404 reserva inexistente o campo faltante, 409 estado incompatible | Sí en su efecto. Repetir devuelve 409. |
-| POST | `/{v}/espera` | Estudiante, recurso, fecha, franja y rol opcional | 201 inscrito, 404 recurso desconocido o campo faltante, 409 franja libre o inscripción duplicada, 422 datos inválidos | No |
-| GET | `/{v}/ofertas` | Consulta con estudiante | 200 lista de ofertas, 404 falta estudiante | Sí |
-| POST | `/{v}/ofertas/{id}/aceptacion` | Estudiante | 201 reserva, 403 otro destinatario, 404 falta estudiante, 409 oferta no disponible | Sí en su efecto. Repetir devuelve 409. |
-| POST | `/v2/pagos` | `reserva_id` y `monto` | 201 cobro, 404 sin orden o campo faltante, 422 monto o clave inválidos | Sí, con clave |
-| POST | `/{v}/recurrentes` | Estudiante, recurso, fecha, franja y rol `capitan`. Semanas, equipo y notas opcionales. | 201 serie creada, 403 sin permiso, 404 recurso desconocido o campo faltante, 409 conflicto, 422 datos inválidos | No |
-| POST | `/{v}/bloqueos` | Estudiante, motivo, destinos con recurso y fecha, franja y rol `administrador`. Equipo opcional. | 201 bloqueos creados, 403 sin permiso, 404 destino desconocido o campo faltante, 409 conflicto, 422 datos inválidos | No |
+| GET | `/{v}/disponibilidad` | Consulta con `nodo`, `fecha` y franja | 200 recursos disponibles, 404 nodo desconocido, 422 franja inválida o campo faltante | Sí |
+| GET | `/{v}/reservas` | Consulta con `estudiante` | 200 lista de reservas, 422 falta `estudiante` | Sí |
+| GET | `/{v}/reservas/{id}` | Sin cuerpo | 200 reserva, 404 reserva inexistente | Sí |
+| POST | `/v1/reservas` | `estudiante`, `recurso`, `fecha`, `hora` y `rol` opcional | 201 reserva confirmada, 404 recurso desconocido, 409 conflicto, 422 datos inválidos o campo faltante | No |
+| POST | `/v2/reservas` | `estudiante`, `recurso`, `fecha`, `inicio`, `duracion_min` y `rol` opcional | 201 reserva confirmada, 404 recurso desconocido, 409 conflicto, 422 datos o clave inválidos o campo faltante | Sí, con `Idempotency-Key` |
+| POST | `/{v}/reservas/{id}/cancelacion` | `estudiante` y `rol` opcional | 200 resultado de la cancelación, 403 sin permiso, 404 reserva inexistente, 409 estado incompatible, 422 falta `estudiante` | Sí en su efecto. Repetir devuelve 409. |
+| POST | `/{v}/espera` | `estudiante`, `recurso`, `fecha`, franja y `rol` opcional | 201 inscrito, 404 recurso desconocido, 409 franja libre o inscripción duplicada, 422 datos inválidos o campo faltante | No |
+| GET | `/{v}/ofertas` | Consulta con `estudiante` | 200 lista de ofertas, 422 falta `estudiante` | Sí |
+| POST | `/{v}/ofertas/{id}/aceptacion` | `estudiante` | 201 reserva confirmada, 403 oferta de otra persona, 409 oferta no disponible, 422 falta `estudiante` | Sí en su efecto. Repetir devuelve 409. |
+| POST | `/v2/pagos` | `reserva_id` y `monto` | 201 cobro confirmado, 404 sin orden de cobro, 422 monto o clave inválidos o campo faltante | Sí, con `Idempotency-Key` |
+| POST | `/{v}/recurrentes` | `estudiante`, `recurso`, `fecha`, franja y `rol` con valor `capitan`. `semanas`, `equipo` y `notas` son opcionales. | 201 serie creada, 403 sin permiso, 404 recurso desconocido, 409 conflicto, 422 datos inválidos o campo faltante | No |
+| POST | `/{v}/bloqueos` | `estudiante`, `motivo`, `destinos` con recurso y fecha, franja y `rol` con valor `administrador`. `equipo` es opcional. | 201 bloqueos creados, 403 sin permiso, 404 destino desconocido, 409 conflicto, 422 datos inválidos o campo faltante | No |
 
 `POST /v2/reservas` y `POST /v2/pagos` requieren `Idempotency-Key`. Con la misma clave y los mismos datos, se devuelve el resultado anterior. Reutilizar la clave con otros datos devuelve 422. El balanceador devuelve 503 si todas las instancias están caídas y simula un 504 cuando se pierde una respuesta.
 
